@@ -77,10 +77,10 @@ class Settings:
         errors = []
 
         if not cls.ollama_model:
-            errors.append("OLLAMA_MODEL is not configured.")
+            warnings.append("OLLAMA_MODEL is not configured.")
 
         if not cls.ollama_host:
-            errors.append("OLLAMA_HOST is not configured.")
+            warnings.append("OLLAMA_HOST is not configured.")
 
         if not cls.database_url:
             warnings.append(
