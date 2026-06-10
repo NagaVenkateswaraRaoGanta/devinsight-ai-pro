@@ -20,7 +20,7 @@ export function persistenceError(error: unknown) {
 
   return apiError(
     "Persistence is unavailable.",
-    "Configure DATABASE_URL and run the Prisma migrations.",
+    "Configure DATABASE_URL, POSTGRES_PRISMA_URL, or POSTGRES_URL and run the Prisma migrations.",
     503
   );
 }

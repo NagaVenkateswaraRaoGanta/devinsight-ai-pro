@@ -113,6 +113,58 @@ class VectorStore:
             VectorStore.persist()
 
     @staticmethod
+    def replace_repository_embeddings(
+        repository_id: str,
+        embeddings,
+        chunk_data
+    ):
+        with VectorStore.lock:
+            if not repository_id:
+                return
+
+            retained_chunks = []
+            retained_vectors = []
+
+            for index, chunk in enumerate(VectorStore.chunks):
+                if chunk.get("repository_id") == repository_id:
+                    continue
+
+                if index < VectorStore.index.ntotal:
+                    retained_chunks.append(chunk)
+                    retained_vectors.append(
+                        VectorStore.index.reconstruct(index)
+                    )
+                else:
+                    logger.warning(
+                        "Skipping vector metadata without FAISS row: %s",
+                        index
+                    )
+
+            VectorStore.index = faiss.IndexFlatIP(
+                VectorStore.dimension
+            )
+            VectorStore.chunks = retained_chunks
+
+            if retained_vectors:
+                VectorStore.index.add(
+                    np.array(retained_vectors).astype("float32")
+                )
+
+            if embeddings:
+                vectors = np.array(
+                    embeddings
+                ).astype("float32")
+
+                faiss.normalize_L2(vectors)
+
+                VectorStore.index.add(vectors)
+                VectorStore.chunks.extend(
+                    chunk_data
+                )
+
+            VectorStore.persist()
+
+    @staticmethod
     def search(
         query_embedding,
         top_k: int = 5,

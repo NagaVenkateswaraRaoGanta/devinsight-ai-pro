@@ -46,6 +46,7 @@ async def ingest_repository(payload: RepositoryRequest):
         )
 
         all_chunks = []
+        all_embeddings = []
 
         logger.info(
             "Starting ingestion for repository %s with %s files.",
@@ -70,8 +71,6 @@ async def ingest_repository(payload: RepositoryRequest):
 
             all_chunks.extend(chunks)
 
-            embeddings = []
-
             for chunk in chunks:
 
                 embedding = (
@@ -82,14 +81,15 @@ async def ingest_repository(payload: RepositoryRequest):
 
                 chunk["embedding"] = embedding
 
-                embeddings.append(
+                all_embeddings.append(
                     embedding
                 )
 
-            VectorStore.add_embeddings(
-                embeddings,
-                chunks
-            )
+        VectorStore.replace_repository_embeddings(
+            cloned_repository["repo_id"],
+            all_embeddings,
+            all_chunks
+        )
 
         logger.info(
             "Finished ingestion for repository %s with %s chunks.",

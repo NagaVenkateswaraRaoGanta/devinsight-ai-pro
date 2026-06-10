@@ -1,21 +1,28 @@
+from threading import Lock
+
 from sentence_transformers import SentenceTransformer
+
+from core.logger import get_logger
+
+logger = get_logger("embeddings.generator")
 
 
 class EmbeddingGenerator:
 
     model = None
+    lock = Lock()
 
     @classmethod
     def get_model(cls):
 
-        print("LOADING EMBEDDING MODEL")
-
         if cls.model is None:
-            cls.model = SentenceTransformer(
-                "all-MiniLM-L6-v2"
-            )
-
-        print("EMBEDDING MODEL LOADED")
+            with cls.lock:
+                if cls.model is None:
+                    logger.info("Loading embedding model.")
+                    cls.model = SentenceTransformer(
+                        "all-MiniLM-L6-v2"
+                    )
+                    logger.info("Embedding model loaded.")
 
         return cls.model
 

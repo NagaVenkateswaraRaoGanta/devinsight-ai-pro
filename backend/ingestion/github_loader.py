@@ -1,3 +1,4 @@
+import hashlib
 import os
 import uuid
 import shutil
@@ -22,9 +23,11 @@ class GitHubLoader:
     @staticmethod
     def clone_repository(repo_url: str):
 
-        repo_id = str(uuid.uuid4())
+        repo_id = hashlib.sha256(
+            repo_url.lower().encode("utf-8")
+        ).hexdigest()[:16]
 
-        clone_path = TEMP_REPOSITORIES_DIR / repo_id
+        clone_path = TEMP_REPOSITORIES_DIR / str(uuid.uuid4())
 
         os.environ["GIT_TERMINAL_PROMPT"] = "0"
 
@@ -84,7 +87,7 @@ class GitHubLoader:
 
             shutil.rmtree(
                 resolved_path,
-                onexc=GitHubLoader._handle_remove_readonly
+                onerror=GitHubLoader._handle_remove_readonly
             )
 
             logger.info(
