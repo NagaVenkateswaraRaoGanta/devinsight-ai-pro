@@ -7,10 +7,16 @@ class EmbeddingGenerator:
 
     @classmethod
     def get_model(cls):
+
+        print("LOADING EMBEDDING MODEL")
+
         if cls.model is None:
             cls.model = SentenceTransformer(
                 "all-MiniLM-L6-v2"
             )
+
+        print("EMBEDDING MODEL LOADED")
+
         return cls.model
 
     @staticmethod
